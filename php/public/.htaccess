@@ -1,4 +1,14 @@
 RewriteEngine On
+RewriteRule ^admin/?$ admin.php [L,QSA]
+RewriteRule ^login/?$ login.php [L,QSA]
+RewriteRule ^setup/?$ setup.php [L,QSA]
+RewriteRule ^logout/?$ logout.php [L,QSA]
+RewriteRule ^booking/manage/?$ manage-booking.php [L,QSA]
+RewriteRule ^admin/rooms/?$ admin-rooms.php [L,QSA]
+RewriteRule ^admin/housekeeping/?$ admin-housekeeping.php [L,QSA]
+RewriteRule ^admin/payments/?$ admin-payments.php [L,QSA]
+RewriteRule ^admin/settings/?$ admin-settings.php [L,QSA]
+RewriteRule ^admin/reports/?$ admin-reports.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
