@@ -1,6 +1,0 @@
-import { NextResponse } from "next/server";
-import { createHmac } from "node:crypto";
-import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-const schema=z.object({bookingId:z.string().min(1),razorpayOrderId:z.string().min(1),razorpayPaymentId:z.string().min(1),razorpaySignature:z.string().min(1)});
-export async function POST(request:Request){const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Invalid payment verification data."},{status:400});if(!process.env.RAZORPAY_KEY_SECRET)return NextResponse.json({error:"Razorpay is not configured."},{status:503});const {bookingId,razorpayOrderId,razorpayPaymentId,razorpaySignature}=parsed.data;const expected=createHmac("sha256",process.env.RAZORPAY_KEY_SECRET).update(`${razorpayOrderId}|${razorpayPaymentId}`).digest("hex");if(expected!==razorpaySignature)return NextResponse.json({error:"Payment signature verification failed."},{status:400});const payment=await prisma.payment.findFirst({where:{bookingId,gatewayRef:razorpayOrderId,status:"PENDING"}});if(!payment)return NextResponse.json({error:"Payment order not found or already processed."},{status:409});const updated=await prisma.payment.update({where:{id:payment.id},data:{status:"PAID",gatewayRef:razorpayPaymentId}});return NextResponse.json({ok:true,paymentId:updated.id});}

@@ -1,5 +1,0 @@
-import { NextResponse } from "next/server";
-import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-const schema=z.object({reference:z.string().trim().min(4).max(40),email:z.string().email()});
-export async function POST(request:Request){const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Enter your booking reference and email."},{status:400});const booking=await prisma.booking.findFirst({where:{reference:parsed.data.reference,guest:{email:parsed.data.email.toLowerCase()}},include:{guest:true,rooms:{include:{room:{include:{category:true}}}},payments:true,invoices:true}});if(!booking)return NextResponse.json({error:"Booking not found. Check the reference and email."},{status:404});return NextResponse.json({reference:booking.reference,status:booking.status,checkIn:booking.checkIn,checkOut:booking.checkOut,totalMinor:booking.totalMinor,guest:{name:booking.guest.name,email:booking.guest.email},rooms:booking.rooms.map(item=>({number:item.room.number,category:item.room.category.name}))});}

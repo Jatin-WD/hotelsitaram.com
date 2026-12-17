@@ -1,8 +1,0 @@
-import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
-import { z } from "zod";
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
-const schema=z.object({bookingId:z.string().min(1),taxMinor:z.coerce.number().int().min(0).default(0)});
-export async function GET(){const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const invoices=await prisma.invoice.findMany({include:{booking:{select:{reference:true,guest:{select:{name:true,email:true}}}}},orderBy:{issuedAt:"desc"},take:100});return NextResponse.json(invoices);}
-export async function POST(request:Request){const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});if(!["SUPER_ADMIN","HOTEL_OWNER","MANAGER","ACCOUNTANT"].includes(user.role))return NextResponse.json({error:"Insufficient permissions"},{status:403});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Enter a valid booking."},{status:400});const booking=await prisma.booking.findUnique({where:{id:parsed.data.bookingId}});if(!booking)return NextResponse.json({error:"Booking not found."},{status:404});const existing=await prisma.invoice.findFirst({where:{bookingId:booking.id,status:"ISSUED"}});if(existing)return NextResponse.json(existing);const invoice=await prisma.invoice.create({data:{number:`HSR-INV-${Date.now().toString(36).toUpperCase()}-${randomBytes(2).toString("hex").toUpperCase()}`,bookingId:booking.id,subtotalMinor:booking.totalMinor,taxMinor:parsed.data.taxMinor,totalMinor:booking.totalMinor+parsed.data.taxMinor}});return NextResponse.json(invoice,{status:201});}

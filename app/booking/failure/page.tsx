@@ -1,5 +1,0 @@
-import Link from "next/link";
-import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
-import { PublicFooter, PublicHeader } from "@/components/public-header";
-
-export default function BookingFailure(){return <><PublicHeader/><main className="container flex min-h-[60vh] items-center justify-center py-20"><section className="max-w-xl text-center"><AlertCircle className="mx-auto text-[#a44b3f]" size={46}/><p className="eyebrow mt-7">Booking not completed</p><h1 className="serif mt-4 text-5xl text-[var(--forest)]">Your room is still safe to search again.</h1><p className="mt-6 leading-7 text-[var(--muted)]">No confirmation was completed. Please retry the booking flow or contact the property team if a payment was deducted.</p><div className="mt-9 flex justify-center gap-3"><Link href="/booking" className="btn btn-primary"><RefreshCw size={15}/> Try again</Link><Link href="/contact" className="btn btn-ghost"><ArrowLeft size={15}/> Contact property</Link></div></section></main><PublicFooter/></>}
