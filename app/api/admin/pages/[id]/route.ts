@@ -10,7 +10,7 @@ const schema = z.object({
   status: z.enum(["DRAFT", "PUBLISHED"]),
   seoTitle: z.string().trim().max(160).optional(),
   seoDescription: z.string().trim().max(320).optional(),
-  sections: z.array(z.object({ type: z.string().min(1), data: z.record(z.unknown()).default({}) })),
+  sections: z.array(z.object({ type: z.string().min(1), data: z.record(z.string(), z.unknown()).default({}) })),
 });
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
