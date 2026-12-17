@@ -9,6 +9,7 @@ RewriteRule ^admin/housekeeping/?$ admin-housekeeping.php [L,QSA]
 RewriteRule ^admin/payments/?$ admin-payments.php [L,QSA]
 RewriteRule ^admin/settings/?$ admin-settings.php [L,QSA]
 RewriteRule ^admin/reports/?$ admin-reports.php [L,QSA]
+RewriteRule ^(about|gallery|amenities|nearby-attractions|offers|faq|privacy-policy|terms|cancellation-policy|refund-policy)/?$ content.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
