@@ -1,0 +1,2 @@
+import { PublicFooter, PublicHeader } from "@/components/public-header";
+export default function Cancellation(){return <><PublicHeader/><main className="container max-w-3xl py-20"><p className="eyebrow">Legal</p><h1 className="serif mt-4 text-5xl text-[var(--forest)]">Cancellation policy</h1><p className="mt-6 leading-7 text-[var(--muted)]">Cancellation windows, no-show rules and applicable charges are configurable business policies and must be entered by the property administrator before launch.</p></main><PublicFooter/></>}

@@ -1,0 +1,4 @@
+import { test, expect } from "@playwright/test";
+test("public homepage renders Hotel Sita Ram", async ({page})=>{await page.goto("/");await expect(page).toHaveTitle(/Hotel Sita Ram/i);await expect(page.getByText("HOTEL SITA RAM",{exact:false}).first()).toBeVisible();await expect(page.getByRole("link",{name:"Book your stay"}).first()).toBeVisible();});
+test("public rooms route renders navigation and room content", async ({page})=>{await page.goto("/rooms");await expect(page.getByRole("heading",{name:/A room for the way/i})).toBeVisible();await expect(page.getByText("The Garden Double")).toBeVisible();await expect(page.getByRole("link",{name:"Amenities"})).toBeVisible();});
+test("admin route redirects unauthenticated users", async ({page})=>{await page.goto("/admin");await expect(page).toHaveURL(/\/login$/);await expect(page.getByRole("heading",{name:/Welcome back/i})).toBeVisible();});

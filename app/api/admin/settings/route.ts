@@ -1,0 +1,7 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+const schema=z.object({propertyName:z.string().trim().min(2).max(120),contactEmail:z.string().trim().email().max(160),contactPhone:z.string().trim().max(40),address:z.string().trim().max(300),currency:z.enum(["INR","USD","EUR"]),timezone:z.string().trim().min(1).max(80),primaryColor:z.string().regex(/^#[0-9a-fA-F]{6}$/),accentColor:z.string().regex(/^#[0-9a-fA-F]{6}$/)});
+export async function GET(){const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const records=await prisma.setting.findMany();const result=Object.fromEntries(records.map(record=>[record.key,record.value]));return NextResponse.json(result);}
+export async function PUT(request:Request){const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});if(!["SUPER_ADMIN","HOTEL_OWNER","MANAGER"].includes(user.role))return NextResponse.json({error:"Insufficient permissions"},{status:403});const parsed=schema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Enter valid property settings."},{status:400});const entries=Object.entries(parsed.data);await prisma.$transaction(entries.map(([key,value])=>prisma.setting.upsert({where:{key:`public.${key}`},update:{value},create:{key:`public.${key}`,value}})));return NextResponse.json({ok:true});}
